@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CityJS London 2026 — Day 3</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F8F7F4;color:#2C2C2A;min-height:100vh}
+.page{max-width:480px;margin:0 auto;padding-bottom:3rem}
+
+.topbar{background:#2C2C2A;padding:20px 16px 16px;border-radius:0 0 18px 18px}
+.topbar h1{color:#fff;font-size:20px;font-weight:700;line-height:1.2}
+.topbar p{color:#888780;font-size:12px;margin-top:5px}
+
+.tabs-wrap{padding:12px 14px 0;overflow-x:auto;scrollbar-width:none}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tabs{display:flex;gap:6px;width:max-content}
+.tab{flex-shrink:0;padding:8px 15px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:2px solid transparent;transition:border-color 0.15s,opacity 0.15s;user-select:none}
+.tab:active{opacity:0.75}
+.tab.active{border-color:currentColor}
+.tab-all{background:#2C2C2A;color:#fff}
+.tab-all.active{border-color:#888780}
+.tab-0{background:#D8EAFB;color:#0C447C}
+.tab-1{background:#C8EEE0;color:#085041}
+.tab-2{background:#FAE8C0;color:#633806}
+.tab-3{background:#F5D0E0;color:#72243E}
+
+.section{padding:0 14px}
+
+.time-block{margin-top:18px}
+.time-label{font-size:11px;font-weight:700;color:#888780;letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px;padding-left:2px}
+
+.overlap-row{display:grid;gap:5px;margin-bottom:6px}
+.overlap-row.cols-1{grid-template-columns:1fr}
+.overlap-row.cols-2{grid-template-columns:1fr 1fr}
+.overlap-row.cols-3{grid-template-columns:1fr 1fr 1fr}
+.overlap-row.cols-4{grid-template-columns:1fr 1fr 1fr 1fr}
+
+.card{border-radius:10px;padding:10px 12px}
+.card-shared{background:#fff;border:1px solid #D3D1C7;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.card-shared .ct{font-size:13px;color:#5F5E5A;font-style:italic}
+.card-shared .cs{font-size:11px;color:#B4B2A9;white-space:nowrap;flex-shrink:0}
+
+.card-0{background:#E6F1FB;border-left:3px solid #378ADD}
+.card-1{background:#E1F5EE;border-left:3px solid #1D9E75}
+.card-2{background:#FAEEDA;border-left:3px solid #BA7517}
+.card-3{background:#FBEAF0;border-left:3px solid #D4537E}
+
+.card-0 .ctime,.card-0 .ct,.card-0 .cs{color:#042C53}
+.card-1 .ctime,.card-1 .ct,.card-1 .cs{color:#04342C}
+.card-2 .ctime,.card-2 .ct,.card-2 .cs{color:#412402}
+.card-3 .ctime,.card-3 .ct,.card-3 .cs{color:#4B1528}
+
+.track-pill{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;margin-bottom:5px}
+.pill-0{background:#B5D4F4;color:#042C53}
+.pill-1{background:#9FE1CB;color:#04342C}
+.pill-2{background:#FAC775;color:#412402}
+.pill-3{background:#F4C0D1;color:#4B1528}
+
+.ctime{font-size:10px;opacity:.65;margin-bottom:3px}
+.ct{font-size:13px;font-weight:600;line-height:1.35}
+.cs{font-size:11px;margin-top:4px;opacity:.75}
+
+.overlap-row .card{padding:7px 8px}
+.overlap-row .ct{font-size:11px}
+.overlap-row .cs{font-size:10px}
+.overlap-row .ctime{font-size:9px}
+.overlap-row .track-pill{font-size:9px;padding:1px 6px;margin-bottom:3px}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 0}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:#5F5E5A}
+.leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+.footer{text-align:center;font-size:11px;color:#B4B2A9;margin-top:28px;padding:16px 16px 0;border-top:1px solid #E8E6E0}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <h1>CityJS London 2026 — Day 3</h1>
+    <p>17 April 2026 &nbsp;·&nbsp; Kensington Town Hall &nbsp;·&nbsp; 4 parallel tracks</p>
+  </div>
+
+  <div class="tabs-wrap">
+    <div class="tabs">
+      <div class="tab tab-all active" onclick="filter('all',this)">All tracks</div>
+      <div class="tab tab-0" onclick="filter(0,this)">Great Hall</div>
+      <div class="tab tab-1" onclick="filter(1,this)">Small Hall</div>
+      <div class="tab tab-2" onclick="filter(2,this)">Session Room 1</div>
+      <div class="tab tab-3" onclick="filter(3,this)">Session Room 2</div>
+    </div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+  <div class="section" id="schedule"></div>
+  <div class="footer">CityJS London 2026 &nbsp;·&nbsp; london.cityjsconf.org</div>
+</div>
+
+<script>
+const TRACKS=[
+  {name:'Great Hall',     sub:'Ground floor',pill:'pill-0',card:'card-0'},
+  {name:'Small Hall',     sub:'Level 1',     pill:'pill-1',card:'card-1'},
+  {name:'Session Room 1', sub:'Level -1',    pill:'pill-2',card:'card-2'},
+  {name:'Session Room 2', sub:'Level -1',    pill:'pill-3',card:'card-3'},
+];
+const PILL_COLORS=['#B5D4F4','#9FE1CB','#FAC775','#F4C0D1'];
+
+const SHARED=[
+  {s:'08:30',e:'09:15',title:'Breakfast & registration',shared:true},
+  {s:'10:55',e:'11:20',title:'Break',shared:true},
+  {s:'13:05',e:'14:00',title:'Lunch',shared:true},
+  {s:'15:50',e:'16:00',title:'Break',shared:true},
+];
+
+const TALKS=[
+  {t:0,s:'09:15',e:'09:30',title:'Start of Track 1',speaker:'Sara Vieira'},
+  {t:0,s:'09:30',e:'10:00',title:'The New UX',speaker:'Tejas Kumar'},
+  {t:0,s:'10:00',e:'10:25',title:'From Vibe Coding to Vibe Engineering',speaker:'Kitze'},
+  {t:0,s:'10:25',e:'10:55',title:'The New Node.js: Built-in Batteries and the Road Ahead',speaker:'Matteo Collina'},
+  {t:0,s:'11:20',e:'11:45',title:'Implementing Server Driven UI',speaker:'Dan Neciu'},
+  {t:0,s:'11:45',e:'12:05',title:'Pear — P2Pify all the apps',speaker:'David Mark Clements'},
+  {t:0,s:'12:05',e:'12:25',title:'Segmentation fault! Low-level debugging for JS developers',speaker:'Anna Henningsen'},
+  {t:0,s:'12:25',e:'12:45',title:'The Other Local-First',speaker:'Rich Harris'},
+  {t:0,s:'12:45',e:'13:05',title:'Video Optimization for the Web',speaker:'Harshit Budhraja'},
+  {t:0,s:'14:00',e:'14:20',title:'Code Golf — Getting A Hole-in-One-(Liner)',speaker:'Steven Goodwin'},
+  {t:0,s:'14:20',e:'14:55',title:'Women in Tech — The Panel',speaker:'Lashlley, Ginn, Madhavan, Buklajeva, Lekkou, Biro'},
+  {t:0,s:'14:55',e:'15:10',title:'Federation of Specialists',speaker:'Nestor Lopez'},
+  {t:0,s:'15:10',e:'15:30',title:'Ripple: the Good Parts of React, Svelte, and Solid',speaker:'Erik Rasmussen'},
+  {t:0,s:'15:30',e:'15:50',title:'The Dark Side of Micro-Frontends',speaker:'Luca Mezzalira'},
+  {t:0,s:'16:00',e:'16:45',title:'The Future of the AI Bubble (Panel)',speaker:'David Whitney, David Benson'},
+  {t:0,s:'16:45',e:'17:05',title:'JavaScript: The Best Part',speaker:'Douglas Crockford'},
+  {t:1,s:'09:55',e:'10:00',title:'Start of Track 2',speaker:'Tony Edwards'},
+  {t:1,s:'10:00',e:'10:25',title:'Beyond the Framework',speaker:'Daniel Roe'},
+  {t:1,s:'10:25',e:'10:55',title:'React Beyond Components: The Rise of Generative UI',speaker:'Ruben Casas'},
+  {t:1,s:'11:20',e:'11:45',title:'Achieving 93% Faster Next.js with Watt',speaker:'Paolo Insogna'},
+  {t:1,s:'11:45',e:'12:05',title:'A personal AI agent, off cloud, for $100',speaker:'Alvin Bryan'},
+  {t:1,s:'12:05',e:'12:25',title:"OTel You — It's Not Just for Backend!",speaker:'Carly Richmond'},
+  {t:1,s:'12:25',e:'12:45',title:'Replacing form libraries with native web APIs',speaker:'Trust Jamin Okpukoro'},
+  {t:1,s:'12:45',e:'13:05',title:'Look ma, no hands! Multimodal AI-Agents in the browser',speaker:'Nico Martin'},
+  {t:1,s:'14:00',e:'14:25',title:'How to choose the right AI model for your project',speaker:'Ali Spivak'},
+  {t:1,s:'14:25',e:'14:50',title:'Building Resilient UIs with React',speaker:'Faris Aziz'},
+  {t:1,s:'14:50',e:'15:25',title:"A Decade and Counting: React's Rhapsody of Life",speaker:'Matheus Albuquerque'},
+  {t:1,s:'15:25',e:'15:45',title:'Improve your e-commerce with Agents and MCP',speaker:'Chris Noring'},
+  {t:1,s:'15:45',e:'16:10',title:'JSBT: A Binary Serialization Format for Real JavaScript Object Graphs',speaker:'Alexander Cheprasov'},
+  {t:1,s:'16:10',e:'16:30',title:'JS at the speed of Rust: Oxc',speaker:'Jim Dummett'},
+  {t:2,s:'11:20',e:'11:25',title:'Start of Track 3',speaker:'Michael Hoffman'},
+  {t:2,s:'11:25',e:'12:05',title:'From Isolation to Acceleration: Building the fastest payment platform on an iFrame',speaker:'Eduardo Aparicio Cardenes'},
+  {t:2,s:'12:05',e:'13:05',title:'WebAssembly + JavaScript: Partners, Not Competitors',speaker:'Aprajita Verma'},
+  {t:2,s:'14:00',e:'14:45',title:'Pigeon-Driven Development',speaker:'Scott Spence'},
+  {t:2,s:'14:45',e:'15:20',title:'Effortlessly defend your dev machine from North Koreans on NPM',speaker:'Zbyszek Tenerowicz'},
+  {t:2,s:'15:20',e:'15:50',title:'Off-the-main-thread: Building fast, smooth and future-proof web apps',speaker:'Ananya Kittane Yogananda'},
+  {t:3,s:'11:20',e:'11:25',title:'Start of Track 4',speaker:'Praveen Kumar Purushothaman'},
+  {t:3,s:'11:25',e:'12:05',title:'Securing AI-Generated Code with Semgrep',speaker:'Paul Ibeabuchi'},
+  {t:3,s:'12:05',e:'13:05',title:'Embeddable Agentic SaaS with A2UI and Microfrontends',speaker:'Benjamin Bartosch & Alexander Günsche'},
+  {t:3,s:'14:00',e:'15:20',title:'From Executor to Orchestrator: Building in the Age of AI Agents',speaker:'Nkechi Anyanwu'},
+  {t:3,s:'15:20',e:'15:50',title:'Six-Month Refactor in Six Days: Using AI to Update Deprecated JS Libraries',speaker:'Mo Khazali'},
+];
+
+function toMins(t){const[h,m]=t.split(':').map(Number);return h*60+m;}
+
+let activeFilter='all';
+
+function filter(f,el){
+  activeFilter=f;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderLegend();
+  render();
+}
+
+function renderLegend(){
+  const leg=document.getElementById('legend');
+  if(activeFilter!=='all'){leg.innerHTML='';return;}
+  leg.innerHTML=TRACKS.map((tr,i)=>
+    `<div class="leg"><div class="leg-dot" style="background:${PILL_COLORS[i]}"></div>${tr.name}</div>`
+  ).join('');
+}
+
+function render(){
+  const isAll=activeFilter==='all';
+  const all=[];
+  SHARED.forEach(e=>all.push({...e,track:-1}));
+  TALKS.forEach(e=>all.push(e));
+  all.sort((a,b)=>toMins(a.s)-toMins(b.s)||(a.track-b.track));
+
+  const grouped={};
+  all.forEach(e=>{if(!grouped[e.s])grouped[e.s]=[];grouped[e.s].push(e);});
+
+  let html='';
+  Object.keys(grouped).sort((a,b)=>toMins(a)-toMins(b)).forEach(time=>{
+    const items=grouped[time];
+    const shared=items.filter(e=>e.shared);
+    const talks=items.filter(e=>!e.shared&&(isAll||e.t===activeFilter));
+    if(!shared.length&&!talks.length)return;
+
+    html+=`<div class="time-block"><div class="time-label">${time}</div>`;
+
+    shared.forEach(e=>{
+      html+=`<div class="card card-shared">
+        <div class="ct">${e.title}</div>
+        <div class="cs">${e.s} – ${e.e}</div>
+      </div>`;
+    });
+
+    if(talks.length){
+      if(isAll){
+        const cols=Math.min(talks.length,4);
+        html+=`<div class="overlap-row cols-${cols}">`;
+        talks.forEach(e=>{
+          const tr=TRACKS[e.t];
+          html+=`<div class="card ${tr.card}">
+            <div class="track-pill ${tr.pill}">${tr.name}</div>
+            <div class="ctime">${e.s} – ${e.e}</div>
+            <div class="ct">${e.title}</div>
+            <div class="cs">${e.speaker}</div>
+          </div>`;
+        });
+        html+=`</div>`;
+      } else {
+        talks.forEach(e=>{
+          const tr=TRACKS[e.t];
+          html+=`<div class="card ${tr.card}" style="margin-bottom:5px">
+            <div class="ctime">${e.s} – ${e.e}</div>
+            <div class="ct">${e.title}</div>
+            <div class="cs">${e.speaker}</div>
+          </div>`;
+        });
+      }
+    }
+    html+=`</div>`;
+  });
+
+  document.getElementById('schedule').innerHTML=html;
+}
+
+renderLegend();
+render();
+</script>
+</body>
+</html>
